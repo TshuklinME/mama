@@ -51,7 +51,7 @@ button{font:inherit;color:inherit}
 #cover.show{display:flex}
 .pc{position:relative;width:min(300px,82vw);aspect-ratio:5/7;perspective:1800px;cursor:pointer;-webkit-user-select:none;user-select:none}
 @media (min-width:768px){.pc{width:min(560px,80vw);aspect-ratio:7/5}}
-.pc .inside{position:absolute;inset:0;background:var(--inner);border-radius:4px;box-shadow:0 18px 40px rgba(74,69,64,.16),0 3px 8px rgba(74,69,64,.10);overflow:hidden}
+.pc .inside{position:absolute;inset:0;background:transparent;border-radius:4px;overflow:hidden}
 .pc .inside::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(74,69,64,.22),rgba(74,69,64,0) 55%);opacity:0}
 .flap{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
 .face{position:absolute;inset:0;border-radius:4px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
@@ -127,7 +127,6 @@ button{font:inherit;color:inherit}
 .pthread{position:absolute;left:0;right:0;height:24px;top:calc((var(--vh) - min(var(--vh), 100vw / var(--r))) / 2 - 12px);pointer-events:none;transition:opacity .6s;z-index:2}
 .pthread svg{width:100%;height:100%;overflow:visible}
 .frame .pin.small{transition:opacity .6s}
-.ps.hung .pthread,.ps.hung .frame .pin{opacity:0}
 
 /* итоговая карточка */
 .fs .hanger{width:min(520px,calc(100vw - 32px));transform-origin:50% -50px}
@@ -144,7 +143,8 @@ button{font:inherit;color:inherit}
 #ind{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:none;flex-direction:column;align-items:center;gap:5px;max-height:40px;pointer-events:none;color:var(--thread);transition:color .3s}
 #ind.show{display:flex}
 body.on-photo #ind{color:rgba(255,255,255,.7);filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
-#ind .hs{display:flex;gap:7px}
+#ind .hs{display:flex;gap:2px;pointer-events:auto}
+#ind .hs button{-webkit-appearance:none;appearance:none;background:none;border:0;padding:14px 5px;margin:-14px 0;min-width:23px;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit}
 #ind .hs svg{width:13px;height:12px;overflow:visible}
 #ind .hs path{fill:none;stroke:currentColor;stroke-width:1.6;transition:fill .3s}
 #ind .hs svg.done path,#ind .hs svg.cur path{fill:currentColor}
@@ -164,7 +164,7 @@ body.on-photo #ind{color:rgba(255,255,255,.7);filter:drop-shadow(0 1px 2px rgba(
 @media (prefers-reduced-motion:reduce){
   .bulb .glow{animation:none!important}
   .hint i,#ind .hs svg.cur,#loader svg{animation:none}
-  .pthread,.frame .pin.small{display:none}
+  .frame .pin.small{opacity:1}
 }
 </style>
 </head>
@@ -314,9 +314,8 @@ const CHAPTERS = [
       {"preview": "photos/4-06.jpg", "full": "photos/4-06_full.jpg", "w": 2250, "h": 3000, "alt": "Фото 6 к главе 4"},
       {"preview": "photos/4-07.jpg", "full": "photos/4-07_full.jpg", "w": 2250, "h": 3000, "alt": "Фото 7 к главе 4"},
       {"preview": "photos/4-08.jpg", "full": "photos/4-08_full.jpg", "w": 3000, "h": 2250, "alt": "Фото 8 к главе 4"},
-      {"preview": "photos/4-09.jpg", "full": "photos/4-09_full.jpg", "w": 2250, "h": 3000, "alt": "Фото 9 к главе 4"},
-      {"preview": "photos/4-10.jpg", "full": "photos/4-10_full.jpg", "w": 2250, "h": 3000, "alt": "Фото 10 к главе 4"},
-      {"preview": "photos/4-11.jpg", "full": "photos/4-11_full.jpg", "w": 3000, "h": 2250, "alt": "Фото 11 к главе 4"},
+      {"preview": "photos/4-10.jpg", "full": "photos/4-10_full.jpg", "w": 2250, "h": 3000, "alt": "Фото 9 к главе 4"},
+      {"preview": "photos/4-11.jpg", "full": "photos/4-11_full.jpg", "w": 3000, "h": 2250, "alt": "Фото 10 к главе 4"},
     ] },
 ];
 const FINAL = { paragraphs: ["Прости, что в бесконечной запаре последних месяцев я так редко говорю тебе самое главное. А оно очень простое: я тебя люблю и бесконечно тебе благодарен. Спасибо тебе за Маркулю, за его улыбки, звонкий смех и первые открытия, которые мы проживаем вместе. Спасибо за то, что благодаря тебе я стал папой и узнал, какое это счастье. Спасибо за твою поддержку, заботу и тепло, которыми ты наполняешь наш дом, и за то, что ты сделала меня самым счастливым человеком на свете. Я люблю тебя больше всех на свете.", "С Днём матери, родная! Ты самая лучшая мама!"] };
@@ -384,12 +383,14 @@ $('#coverText').textContent=CARD.coverText;
 
 /* ---------- индикаторы ---------- */
 const hs=ind.querySelector('.hs'), ds=ind.querySelector('.ds');
-for(let i=0;i<CHAPTERS.length;i++){hs.insertAdjacentHTML('beforeend','<svg viewBox="0 0 36 32"><path d="M18 30C18 30 2 20 2 10.5 2 5.8 5.6 2 10.2 2 13.6 2 16.4 4 18 7 19.6 4 22.4 2 25.8 2 30.4 2 34 5.8 34 10.5 34 20 18 30 18 30Z" vector-effect="non-scaling-stroke"/></svg>')}
+for(let i=0;i<CHAPTERS.length;i++){hs.insertAdjacentHTML('beforeend','<button type="button" aria-label="Глава '+(i+1)+'"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M18 30C18 30 2 20 2 10.5 2 5.8 5.6 2 10.2 2 13.6 2 16.4 4 18 7 19.6 4 22.4 2 25.8 2 30.4 2 34 5.8 34 10.5 34 20 18 30 18 30Z" vector-effect="non-scaling-stroke"/></svg></button>')}
+hs.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+  const i=[...hs.children].indexOf(b); const t=screens.findIndex(s=>s.ch===i&&s.type!=='photo'); if(t>=0) goTo(t,true)});
 let dotsCh=-1;
 function updInd(){
   const s=screens[cur];
   ind.classList.toggle('show',cover.style.display!=='flex'&&!cover.classList.contains('show'));
-  [...hs.children].forEach((h,i)=>{h.classList.toggle('done',i<s.ch);h.classList.toggle('cur',i===s.ch)});
+  [...hs.children].forEach((b,i)=>{const h=b.firstElementChild||b;h.classList.toggle('done',i<s.ch);h.classList.toggle('cur',i===s.ch);b.setAttribute('aria-current',i===s.ch?'true':'false')});
   if(s.ch!==dotsCh){
     dotsCh=s.ch; ds.innerHTML='';
     if(s.ch<CHAPTERS.length){const n=CHAPTERS[s.ch].photos.length; const sz=Math.max(3,Math.min(5,Math.floor((innerWidth*.9-(n-1)*4)/n)));
@@ -486,13 +487,14 @@ function enterCard(s){
   if(big) setTimeout(()=>hearts(s),1500);
 }
 function enterPhoto(s){
-  if(s.played||reduce){s.el.classList.add('hung');return}
-  s.played=true;
+  if(reduce) return;
   const fr=s.el.querySelector('.frame');
-  const go=()=>{fr.style.willChange='transform';
-    const a=fr.animate([{transform:'rotate(0)'},{transform:'rotate(2.2deg)'},{transform:'rotate(-1.3deg)'},{transform:'rotate(.4deg)'},{transform:'rotate(0)'}],{duration:1200,easing:'ease-in-out'});
-    a.onfinish=()=>{fr.style.willChange='';setTimeout(()=>s.el.classList.add('hung'),800)}};
-  (s.ready||Promise.resolve()).then(()=>{ if(screens[cur]===s) go(); else {s.played=false} });
+  const go=()=>{ if(screens[cur]!==s) return;
+    fr.getAnimations().forEach(a=>a.cancel());
+    fr.style.willChange='transform';
+    const a=fr.animate([{transform:'rotate(0)'},{transform:'rotate(.9deg)'},{transform:'rotate(-.5deg)'},{transform:'rotate(.2deg)'},{transform:'rotate(0)'}],{duration:900,easing:'ease-in-out'});
+    a.onfinish=()=>{fr.style.willChange=''}};
+  (s.ready||Promise.resolve()).then(go);
 }
 function hearts(s,still){
   const box=s.el.querySelector('.hearts'); box.innerHTML='';
@@ -664,12 +666,12 @@ function openCard(){
   const T=fast?{lift:120,rot:420,fade:180}:{lift:300,rot:1400,fade:500};
   pc.animate([{transform:'scale(1)'},{transform:'scale(1.03)'}],{duration:T.lift,easing:'ease-out',fill:'forwards'});
   const r=flap.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}],{duration:T.rot,delay:T.lift*.5,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'});
-  // мягкая тень, пробегающая по развороту
-  pcIn.animate([{boxShadow:'0 18px 40px rgba(74,69,64,.16)'},{boxShadow:'inset 60px 0 60px -30px rgba(74,69,64,.25), 0 22px 46px rgba(74,69,64,.2)'},{boxShadow:'inset 0 0 0 0 rgba(74,69,64,0), 0 18px 40px rgba(74,69,64,.16)'}],{duration:T.rot,delay:T.lift*.5,easing:'ease-in-out'});
-  r.onfinish=()=>{
-    reveal();
-    cover.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-24px)'}],{duration:T.fade,easing:'ease-in',fill:'forwards'}).onfinish=finish;
-  };
+  // глава 1 проступает уже во время раскрытия — белого листа внутри нет
+  reveal();
+  setTimeout(()=>{
+    cover.animate([{opacity:1},{opacity:0}],{duration:T.fade,easing:'ease-out',fill:'forwards'}).onfinish=finish;
+  },T.lift*.5+T.rot*.45);
+  r.onfinish=finish;
 }
 pc.addEventListener('click',openCard);
 track.addEventListener('click',e=>{const b=e.target.closest('.again'); if(!b) return;
